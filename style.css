@@ -438,11 +438,18 @@ header {
 /* Named areas (not just DOM order) so the portrait can sit between the intro
    text and the accordion on mobile while still sitting beside both of them,
    spanning both rows, on desktop — see the mobile override below. */
+/* auto/1fr rather than auto/auto: the portrait spans both rows and is taller
+   than the text and accordion stacked, so the grid has slack to hand out. With
+   two auto rows it splits that slack between them and prises the accordion away
+   from the text. Pinning the overflow into row 2 (plus align-items:start, so
+   nothing stretches to fill it) keeps the left column reading as one block and
+   leaves the leftover space below it, next to the bottom of the photo. */
 .intro-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
   grid-template-areas: "text portrait" "accordion portrait";
-  gap: 48px;
+  grid-template-rows: auto 1fr;
+  gap: 28px 48px;
   align-items: start;
 }
 
@@ -488,11 +495,20 @@ header {
   display: block;
 }
 
+/* The two room photos are shot at different ratios (1:1 and 3:2), so the frame
+   sets the shape and the photo is cropped into it. The ratio lives on the
+   button, not the <img>: an img carrying width/height attributes can keep its
+   own ratio in some engines, and then the pair render at different heights. */
+.praxis-photo-figure .photo-btn {
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
 .praxis-photo-img {
   width: 100%;
-  aspect-ratio: 4/3;
+  height: 100%;
   object-fit: cover;
-  border-radius: 12px;
   display: block;
 }
 
@@ -535,10 +551,8 @@ header {
   max-width: 860px;
 }
 
-.intro-accordion {
-  grid-area: accordion;
-  margin-top: 22px;
-}
+/* No margin-top — the grid's row gap already separates this from the text. */
+.intro-accordion { grid-area: accordion; }
 
 .accordion-item {
   background: var(--white);
@@ -601,7 +615,11 @@ header {
   color: var(--ink);
 }
 
-.anreise-photo { margin: 4px 0 14px; }
+/* Each photo illustrates the sentence ABOVE it, so the gap underneath is twice
+   the gap on top. With both gaps equal the photos read as captioned by the
+   line that follows them — the opposite of what they show, and the opposite of
+   the Praxis figures, which carry real captions underneath. */
+.anreise-photo { margin: 4px 0 30px; }
 
 /* Two photos that belong to the same moment sit side by side instead of
    each taking a full-width row — cuts down how much you have to scroll
@@ -609,7 +627,7 @@ header {
 .anreise-photo-row {
   display: flex;
   gap: 10px;
-  margin: 4px 0 14px;
+  margin: 4px 0 30px;
 }
 
 .anreise-photo-row .anreise-photo {
@@ -673,25 +691,15 @@ header {
   border-color: var(--red);
 }
 
-/* The picture placeholder — "option B" from her feedback. 4:3 keeps it
-   compact at typical tile widths; swap in a real photo via the same
-   aspect-ratio + object-fit:cover as .praxis-photo-img. */
+/* The tile's picture — "option B" from her feedback. 4:3 keeps it compact at
+   typical tile widths. The beige fill is only ever seen if an image fails to
+   load; all eleven tiles have a real photo now. */
 .therapy-photo {
   aspect-ratio: 4/3;
   border-radius: 10px;
   overflow: hidden;
   background: var(--beige);
-  border: 1px dashed var(--cream-deep);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-soft);
-}
-
-.therapy-photo svg {
-  width: 26px;
-  height: 26px;
-  opacity: 0.55;
+  display: block;
 }
 
 .therapy-photo img {
@@ -777,17 +785,7 @@ header {
   border-radius: 12px;
   overflow: hidden;
   background: var(--beige);
-  border: 1px dashed var(--cream-deep);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  color: var(--ink-soft);
-}
-
-.tile-detail .detail-image svg {
-  width: 32px;
-  height: 32px;
-  opacity: 0.55;
+  display: block;
 }
 
 .tile-detail .detail-image img {
@@ -1041,9 +1039,18 @@ footer {
 @media (max-width: 860px) {
   .intro-grid {
     grid-template-columns: 1fr;
-    gap: 32px;
+    grid-template-rows: auto;
+    gap: 24px;
     /* Her request: text, then her photo, then Berufliche Erfahrungen. */
     grid-template-areas: "text" "portrait" "accordion";
+  }
+
+  /* At full width the 4:5 portrait is ~490px tall on a phone and ~950px on a
+     tablet — a wall of photo wedged between two short blocks of text. Cap it
+     and centre it so it stays a portrait rather than a chapter break. */
+  .intro-portrait-img {
+    max-width: 320px;
+    margin: 0 auto;
   }
 
   .menu-toggle {

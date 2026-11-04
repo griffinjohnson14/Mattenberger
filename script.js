@@ -21,12 +21,14 @@ document.addEventListener('DOMContentLoaded', function () {
   menuToggle.addEventListener('click', function () {
     const isOpen = header.classList.toggle('nav-open');
     menuToggle.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+    menuToggle.setAttribute('aria-label', isOpen ? 'Menü schließen' : 'Menü öffnen');
   });
 
   document.querySelectorAll('#navLinks a').forEach(function (link) {
     link.addEventListener('click', function () {
       header.classList.remove('nav-open');
       menuToggle.setAttribute('aria-expanded', 'false');
+      menuToggle.setAttribute('aria-label', 'Menü öffnen');
     });
   });
 
@@ -45,8 +47,14 @@ document.addEventListener('DOMContentLoaded', function () {
     const content = item.querySelector('.accordion-content');
     let capTimer = null;
 
+    /* Announce the collapsed/expanded state to screen readers, same as the
+       hamburger does. Set here rather than in the HTML so the attribute and
+       the class it mirrors can never drift apart. */
+    trigger.setAttribute('aria-expanded', 'false');
+
     trigger.addEventListener('click', function () {
       const isOpen = item.classList.toggle('open');
+      trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
       clearTimeout(capTimer);
 
       if (isOpen) {
@@ -79,11 +87,6 @@ document.addEventListener('DOMContentLoaded', function () {
   const grid = document.getElementById('therapyGrid');
   const tiles = Array.from(grid.querySelectorAll('.therapy-tile'));
 
-  /* Placeholder icon for the two tiles still waiting on a real photo. */
-  const detailImageIcon =
-    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">' +
-    '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="M21 15l-5-5L5 21"/></svg>';
-
   let expandedTile = null;
 
   function expandTile(tile) {
@@ -94,18 +97,14 @@ document.addEventListener('DOMContentLoaded', function () {
     closeBtn.className = 'detail-close';
     closeBtn.setAttribute('aria-label', 'Schließen');
     closeBtn.innerHTML = '&#10005;';
-    closeBtn.addEventListener('click', function (e) { e.stopPropagation(); collapseTile(tile); });
+    closeBtn.addEventListener('click', function (e) { e.stopPropagation(); collapseTile(tile, true); });
 
     const image = document.createElement('div');
     image.className = 'detail-image';
-    if (photo) {
-      const img = document.createElement('img');
-      img.src = photo.src;
-      img.alt = photo.alt;
-      image.appendChild(img);
-    } else {
-      image.innerHTML = detailImageIcon;
-    }
+    const img = document.createElement('img');
+    img.src = photo.src;
+    img.alt = photo.alt;
+    image.appendChild(img);
 
     const text = document.createElement('div');
     text.className = 'detail-text';
@@ -124,13 +123,23 @@ document.addEventListener('DOMContentLoaded', function () {
     tile.appendChild(detail);
     tile.classList.add('expanded');
     expandedTile = tile;
+
+    /* CSS hides the card the moment the tile expands. Anyone who got here with
+       the keyboard was focused on that card, and focus on a display:none
+       element is dropped to <body> — so the next Tab restarts from the top of
+       the page. Hand focus to the X instead, which is where you'd want it. */
+    closeBtn.focus();
   }
 
-  function collapseTile(tile) {
+  /* restoreFocus: only when the user deliberately closed this tile. Skipped
+     when we're collapsing one tile to open another, since expandTile is about
+     to take focus anyway. */
+  function collapseTile(tile, restoreFocus) {
     const detail = tile.querySelector('.tile-detail');
     if (detail) tile.removeChild(detail);
     tile.classList.remove('expanded');
     if (expandedTile === tile) expandedTile = null;
+    if (restoreFocus) tile.querySelector('.therapy-card').focus();
   }
 
   tiles.forEach(function (tile) {
@@ -198,15 +207,23 @@ document.addEventListener('DOMContentLoaded', function () {
 
   document.body.appendChild(lightbox);
 
-  function openLightbox(src, alt) {
+  /* Which photo button opened it, so focus can go back there on close. */
+  let lightboxOpener = null;
+
+  function openLightbox(src, alt, opener) {
     lightboxImg.src = src;
     lightboxImg.alt = alt;
     lightbox.classList.add('is-open');
+    lightboxOpener = opener || null;
+    lightboxClose.focus();  /* without this, focus sits on the photo behind the overlay */
   }
 
   function closeLightbox() {
+    if (!lightbox.classList.contains('is-open')) return;  /* e.g. Escape with nothing open */
     lightbox.classList.remove('is-open');
     lightboxImg.src = '';
+    if (lightboxOpener) lightboxOpener.focus();
+    lightboxOpener = null;
   }
 
   lightboxClose.addEventListener('click', closeLightbox);
@@ -220,7 +237,7 @@ document.addEventListener('DOMContentLoaded', function () {
   document.querySelectorAll('.photo-btn').forEach(function (btn) {
     btn.addEventListener('click', function () {
       const img = btn.querySelector('img');
-      openLightbox(img.src, img.alt);
+      openLightbox(img.src, img.alt, btn);
     });
   });
 
