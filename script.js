@@ -127,8 +127,26 @@ document.addEventListener('DOMContentLoaded', function () {
     /* CSS hides the card the moment the tile expands. Anyone who got here with
        the keyboard was focused on that card, and focus on a display:none
        element is dropped to <body> — so the next Tab restarts from the top of
-       the page. Hand focus to the X instead, which is where you'd want it. */
-    closeBtn.focus();
+       the page. Hand focus to the X instead, which is where you'd want it.
+       preventScroll: the scrolling is done on purpose just below instead. */
+    closeBtn.focus({ preventScroll: true });
+
+    scrollTileIntoView(tile);
+  }
+
+  /* Bring the opened tile's top (photo + heading) to just under the sticky
+     header, so reading always starts at the beginning.
+     Why this is needed: when you open a tile while another one further up
+     is open, closing that one removes a long block of text above you. Chrome
+     on Android quietly compensates for that ("scroll anchoring"); Safari on
+     iPhone doesn't, so the page stayed at the same scroll position and you
+     landed at the bottom of the new text. Scrolling explicitly makes every
+     browser behave the same way. */
+  function scrollTileIntoView(tile) {
+    const headerHeight = header.offsetHeight;
+    const target = tile.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
+    const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    window.scrollTo({ top: Math.max(target, 0), behavior: reduceMotion ? 'auto' : 'smooth' });
   }
 
   /* restoreFocus: only when the user deliberately closed this tile. Skipped
@@ -167,7 +185,14 @@ document.addEventListener('DOMContentLoaded', function () {
         revealObserver.unobserve(entry.target);  /* only animate once */
       }
     });
-  }, { threshold: 0.12 });
+  }, {
+    /* Fire as soon as the top of the block is ~48px into the viewport. The
+       old rule (12% of the block visible) made tall blocks like the therapy
+       grid — several screens high on a phone — stay invisible until you had
+       scrolled a good way into them, leaving a blank stretch under the heading. */
+    threshold: 0,
+    rootMargin: '0px 0px -48px 0px'
+  });
 
   document.querySelectorAll('.reveal').forEach(function (el) {
     revealObserver.observe(el);
