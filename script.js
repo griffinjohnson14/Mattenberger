@@ -1,9 +1,9 @@
 /* =============================================================================
-   MATTENBERGER SITE — BEHAVIOR
+   MATTENBERGER SITE: BEHAVIOR
    -----------------------------------------------------------------------------
    This file handles everything that reacts to a click or scroll. None of it
    changes how things LOOK (that's style.css) or WHAT is on the page (that's
-   index.html) — it only wires up the interactions. Changing text, photos,
+   index.html). It only wires up the interactions. Changing text, photos,
    prices or opening hours never requires touching this file.
 
    Parts, top to bottom:
@@ -42,8 +42,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ===========================================================================
      2) ACCORDIONS  (Berufliche Erfahrungen, Ihr Termin, legal)
-     Works for any .accordion-item in index.html — new rows need no code.
-     Each row opens/closes on its own — several can be open at once. A pixel
+     Works for any .accordion-item in index.html, so new rows need no code.
+     Each row opens/closes on its own, and several can be open at once. A pixel
      max-height is only used for the slide animation; once open, the cap is
      removed ("none"). Keep it that way: the Anreise row holds photos that
      finish loading after it opens, and a fixed cap would cut them off.
@@ -89,7 +89,7 @@ document.addEventListener('DOMContentLoaded', function () {
      that tile's <template> tag in index.html, so to edit a therapy's text (or
      add a new tile) you only touch the HTML, never this file. Expanding is:
      build a .tile-detail block (the tile's photo + a copy of its <template>),
-     drop it into that tile, and add class "expanded" — CSS then hides the
+     drop it into that tile, and add class "expanded". CSS then hides the
      card and stretches the tile across the row.
      =========================================================================== */
   const grid = document.getElementById('therapyGrid');

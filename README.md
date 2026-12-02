@@ -1,4 +1,4 @@
-# Physiotherapie Monica Mattenberger — website
+# Website for Physiotherapie Monica Mattenberger
 
 A single-page website in German. It's plain HTML, CSS and JavaScript, with no
 framework, no build step and nothing to install. Edit a file, save, and reload
@@ -55,7 +55,7 @@ to find the IP address.
 
 ### Swapping a photo
 
-1. Put the new file in `images/`. A JPG around 1000–1300 px wide is plenty.
+1. Put the new file in `images/`. A JPG around 1000 to 1300 px wide is plenty.
 2. In `index.html`, change `src="images/…"` to the new file name. Alternatively,
    name the new file the same as the old one and skip this step.
 3. Update `width="…" height="…"` on that `<img>` to the new file's real size in

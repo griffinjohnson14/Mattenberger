@@ -1,5 +1,5 @@
 /* =============================================================================
-   MATTENBERGER SITE — STYLES
+   MATTENBERGER SITE: STYLES
    -----------------------------------------------------------------------------
    style.css controls how everything LOOKS. index.html holds the CONTENT (all
    text, images and links). script.js handles the CLICKING (accordions, the
@@ -102,7 +102,7 @@ h2 { font-size: clamp(28px, 3.6vw, 40px); }
 
 a { color: var(--red); }
 
-/* Visible outline when navigating by keyboard (accessibility — keep this). */
+/* Visible outline when navigating by keyboard (accessibility, keep this). */
 a:focus-visible, button:focus-visible {
   outline: 3px solid var(--red);
   outline-offset: 3px;
@@ -130,7 +130,7 @@ a:focus-visible, button:focus-visible {
 /* Reusable content container: centers content, caps its width, and keeps
    24px of breathing room from the screen edge on phones. When an element
    also has class "wrap", set its padding with padding-top/padding-bottom
-   only — a "padding: X 0" shorthand would wipe out these side margins. */
+   only. A "padding: X 0" shorthand would wipe out these side margins. */
 .wrap {
   max-width: var(--max);
   margin: 0 auto;
@@ -138,7 +138,7 @@ a:focus-visible, button:focus-visible {
 }
 
 /* The phone number has spaces in it for readability, which are also valid
-   line-break points — wrap it in this wherever it sits in running text so
+   line-break points. Wrap it in this wherever it sits in running text so
    it can't split across two lines. */
 .nowrap { white-space: nowrap; }
 
@@ -157,7 +157,7 @@ a:focus-visible, button:focus-visible {
    Elements with class="reveal" fade up the first time they enter the viewport.
    script.js adds "is-visible" to trigger it. Scoped under .js (see the
    one-line script in <head>) so content stays fully visible by default if
-   JavaScript never runs — e.g. phones previewing an emailed HTML file without
+   JavaScript never runs, e.g. phones previewing an emailed HTML file without
    executing scripts.
    ============================================================================= */
 .js .reveal {
@@ -268,7 +268,7 @@ header {
 
 .phone-pill:hover { background: var(--red-deep); }
 
-/* Hamburger button — hidden on desktop, shown on mobile (see MOBILE at the bottom). */
+/* Hamburger button: hidden on desktop, shown on mobile (see MOBILE at the bottom). */
 .menu-toggle {
   display: none;
   background: none;
@@ -367,7 +367,7 @@ header {
 }
 
 /* Hero fade-in on page load. The d1..d4 classes just stagger the timing.
-   Also scoped under .js — see the note at FADE-IN ON SCROLL. */
+   Also scoped under .js (see the note at FADE-IN ON SCROLL). */
 .js .fade-up {
   opacity: 0;
   transform: translateY(24px);
@@ -386,7 +386,7 @@ header {
   }
 }
 
-/* Hero buttons — shared base, then white (primary) and outlined (ghost). */
+/* Hero buttons: shared base, then white (primary) and outlined (ghost). */
 .btn {
   display: inline-block;
   text-decoration: none;
@@ -417,7 +417,7 @@ header {
    6. WAVE DIVIDERS
    A thin decorative wave marks the transition between sections. The wave's
    color is set in index.html (fill="#...") so each one matches the
-   background of the section directly above it — change both together.
+   background of the section directly above it, so change both together.
    ============================================================================= */
 .wave-divider {
   display: block;
@@ -502,7 +502,7 @@ header {
 }
 
 /* Portrait photo: cropped to 4:5 with a rounded arch top. To swap the photo,
-   replace images/portrait.jpg (or change src in index.html) — any portrait-
+   replace images/portrait.jpg (or change src in index.html). Any portrait-
    format photo works, the crop is automatic. */
 .intro-portrait-img {
   grid-area: portrait;
@@ -555,7 +555,7 @@ header {
   max-width: 860px;
 }
 
-/* No margin-top — the grid's row gap already separates this from the text. */
+/* No margin-top: the grid's row gap already separates this from the text. */
 .intro-accordion { grid-area: accordion; }
 
 .accordion-item {
@@ -631,7 +631,7 @@ header {
 }
 
 /* Each photo illustrates the sentence ABOVE it, so the gap underneath is
-   bigger than the gap on top — that visually ties it to the right text. */
+   bigger than the gap on top, which visually ties it to the right text. */
 .anreise-photo { margin: 4px 0 30px; }
 
 .anreise-photo-row {
@@ -691,7 +691,7 @@ header {
 
 .therapy-card {
   width: 100%;
-  height: 100%; /* fills the grid cell, which the grid already stretches to match the row's tallest tile — keeps every card in a row the same height */
+  height: 100%; /* fills the grid cell, which the grid already stretches to match the row's tallest tile, keeping every card in a row the same height */
   background: var(--cream);
   border: 2px solid var(--cream-deep);
   border-radius: 14px;
@@ -1026,7 +1026,7 @@ footer {
    14. PHOTO LIGHTBOX  (tap a photo to see it full-size, on top of everything)
    ============================================================================= */
 /* Hidden by default; script.js adds "is-open" to show it. Like everything
-   else on the site, open/closed is a class — don't switch to the HTML
+   else on the site, open/closed is a class. Don't switch to the HTML
    "hidden" attribute, because the display:flex below would override it. */
 .lightbox {
   display: none;
@@ -1067,9 +1067,9 @@ footer {
 /* =============================================================================
    15. MOBILE  (tablets and phones)
    Three steps, each building on the one before:
-     860px and below — hamburger menu, intro stacks, therapy detail stacks
-     640px and below — smaller header so the phone number still fits
-     440px and below — practice name hidden in the header, logo only
+     860px and below: hamburger menu, intro stacks, therapy detail stacks
+     640px and below: smaller header so the phone number still fits
+     440px and below: practice name hidden in the header, logo only
    ============================================================================= */
 @media (max-width: 860px) {
   .intro-grid {
