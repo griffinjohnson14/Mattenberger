@@ -1,17 +1,39 @@
 /* =============================================================================
-   MATTENBERGER SITE — STYLES  (rough draft)
+   MATTENBERGER SITE — STYLES
    -----------------------------------------------------------------------------
-   style.css controls how everything LOOKS. index.html holds the CONTENT.
-   script.js handles the CLICKING (accordions, the therapy expand box, fade-ins,
-   back-to-top, mobile menu).
+   style.css controls how everything LOOKS. index.html holds the CONTENT (all
+   text, images and links). script.js handles the CLICKING (accordions, the
+   therapy tiles, fade-ins, back-to-top, mobile menu, photo lightbox).
+
+   Sections in this file, top to bottom (Ctrl+F the name in capitals to jump):
+     1. SETTINGS          colors, page width, fonts
+     2. BASE              page-wide text, links, keyboard outline, helpers
+     3. FADE-IN ON SCROLL
+     4. HEADER            sticky top bar: logo, menu, phone button
+     5. HERO              big red welcome banner + its buttons
+     6. WAVE DIVIDERS     the curved lines between sections
+     7. SECTIONS          section backgrounds and headings
+     8. INTRO             "Willkommen": portrait, quote, chapter links
+     9. ACCORDION         every fold-out list, incl. the Anreise photos
+    10. THERAPIEFORMEN    therapy tiles and their expanded view
+    11. DIE PRAXIS        the two room photos
+    12. FOOTER
+    13. BACK-TO-TOP       floating round button
+    14. PHOTO LIGHTBOX    full-size photo view
+    15. MOBILE            all phone/tablet adjustments (keep this last)
+
+   Most look-and-feel tweaks only need SETTINGS. Phone-specific changes go in
+   MOBILE at the bottom, because rules further down win over earlier ones.
    ============================================================================= */
 
-/* ---- Master settings (colors + sizes in one place) --------
-   Change a value here and it updates everywhere it's used.
-   Palette is her direction: beige / white / red, with red as
-   the accent and beige+white alternating as section backgrounds. */
+/* =============================================================================
+   1. SETTINGS
+   Change a value here and it updates everywhere it's used. The palette is
+   beige / white / red: red is the accent, beige and white alternate as
+   section backgrounds.
+   ============================================================================= */
 :root {
-  --red:        #C4315E;   /* main accent */
+  --red:        #C4315E;   /* main accent: buttons, links, icons */
   --red-deep:   #8E2144;   /* darker red, for hover states */
   --red-band:   #6E1B31;   /* deep red, used for the footer band */
   --cream:      #F6EFDF;   /* warm beige, a main background */
@@ -21,14 +43,13 @@
   --ink:        #2B2320;   /* main text (near-black brown) */
   --ink-soft:   #6B5F58;   /* softer secondary text */
   --max:        1120px;    /* widest the content stretches */
-  --teal:       #5DBFBC;   /* the logo's actual green-blue, sampled from the real file — decorative use */
-  --teal-deep:  #1B6E6A;   /* darkened for text on cream/white — the raw teal above is too light to pass contrast */
+  --teal-deep:  #1B6E6A;   /* the logo's green-blue, darkened enough to read as text (used for the quote's name) */
 }
 
-/* Self-hosted, so nothing calls out to Google Fonts. Both files are the
-   "latin" subset only (covers German incl. umlauts/ß) pulled from a
-   variable-font build, so one file each covers the whole weight range
-   we use — see /fonts. */
+/* Fonts: Fraunces (headings) and Karla (body text). Both are stored in the
+   /fonts folder rather than loaded from Google Fonts, so the site makes no
+   outside requests. Each file covers every weight used here and all German
+   characters (umlauts, ß). */
 @font-face {
   font-family: 'Fraunces';
   font-style: normal;
@@ -45,6 +66,9 @@
   src: url('fonts/karla-latin.woff2') format('woff2');
 }
 
+/* =============================================================================
+   2. BASE
+   ============================================================================= */
 /* Wipe browser default spacing so our choices are the only ones. */
 *, *::before, *::after {
   margin: 0;
@@ -72,9 +96,8 @@ h1, h2, h3 {
   line-height: 1.15;
 }
 
-/* One size for every h2 on the page, whether or not it's wrapped in .section-head
-   — Praxisräumlichkeiten and Monica Mattenberger are h2s too and were falling back
-   to the browser default, much smaller than their siblings. */
+/* One size for every section title (h2) on the page. clamp() means: never
+   smaller than 28px, never bigger than 40px, scaling with the window between. */
 h2 { font-size: clamp(28px, 3.6vw, 40px); }
 
 a { color: var(--red); }
@@ -85,7 +108,10 @@ a:focus-visible, button:focus-visible {
   outline-offset: 3px;
 }
 
-/* Respect people who've asked their device to reduce motion. */
+/* Respect people who've asked their device to reduce motion (a common iPhone
+   accessibility setting): no animations, and anything that normally starts
+   hidden and fades in is simply shown. If you add another fade-in class,
+   add it to the list below too, or it stays invisible for these visitors. */
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
 
@@ -94,13 +120,17 @@ a:focus-visible, button:focus-visible {
     transition: none !important;
   }
 
-  .reveal {
+  .reveal,
+  .fade-up {
     opacity: 1 !important;
     transform: none !important;
   }
 }
 
-/* Reusable content container: centers content, caps its width. */
+/* Reusable content container: centers content, caps its width, and keeps
+   24px of breathing room from the screen edge on phones. When an element
+   also has class "wrap", set its padding with padding-top/padding-bottom
+   only — a "padding: X 0" shorthand would wipe out these side margins. */
 .wrap {
   max-width: var(--max);
   margin: 0 auto;
@@ -123,10 +153,10 @@ a:focus-visible, button:focus-visible {
 }
 
 /* =============================================================================
-   FADE-IN ON SCROLL
+   3. FADE-IN ON SCROLL
    Elements with class="reveal" fade up the first time they enter the viewport.
    script.js adds "is-visible" to trigger it. Scoped under .js (see the
-   bootstrap script in <head>) so content stays fully visible by default if
+   one-line script in <head>) so content stays fully visible by default if
    JavaScript never runs — e.g. phones previewing an emailed HTML file without
    executing scripts.
    ============================================================================= */
@@ -142,7 +172,7 @@ a:focus-visible, button:focus-visible {
 }
 
 /* =============================================================================
-   HEADER  (sticky bar: logo | menu | phone)
+   4. HEADER  (sticky bar: logo | menu | phone)
    ============================================================================= */
 header {
   position: sticky;
@@ -158,9 +188,7 @@ header {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
-  /* Top/bottom only. A "padding: 12px 0" shorthand here used to wipe out the
-     24px side padding this element inherits from .wrap, which is why the logo
-     and hamburger sat hard against the screen edge on phones. */
+  /* Top/bottom only, so the side padding from .wrap stays (see .wrap above). */
   padding-top: 12px;
   padding-bottom: 12px;
 }
@@ -222,7 +250,7 @@ header {
 
 .nav-links a:hover { color: var(--red); }
 
-/* The red "call now" pill. Shown early / prominently as requested. */
+/* The red "call now" pill. Stays visible on every screen size. */
 .phone-pill {
   display: inline-flex;
   align-items: center;
@@ -240,7 +268,7 @@ header {
 
 .phone-pill:hover { background: var(--red-deep); }
 
-/* Hamburger button — hidden on desktop, shown on mobile (see mobile rules at the bottom). */
+/* Hamburger button — hidden on desktop, shown on mobile (see MOBILE at the bottom). */
 .menu-toggle {
   display: none;
   background: none;
@@ -255,8 +283,7 @@ header {
 .menu-toggle:hover { background: var(--cream-deep); }
 
 /* =============================================================================
-   HERO  (big background image + overlay + fade-in text)
-   This is the "large background image on load" they liked.
+   5. HERO  (the big red welcome banner at the top + fade-in text)
    ============================================================================= */
 .hero {
   position: relative;
@@ -272,10 +299,12 @@ header {
   position: absolute;
   inset: 0;
   z-index: 0;
-  /* Placeholder: a warm gradient stands in for the real photo.
-     When a hero photo arrives, put it in FRONT of the gradient, e.g.:
-     background: linear-gradient(105deg, rgba(110,27,49,0.7), rgba(196,49,94,0.3)),
-                 url('images/hero.jpg') center/cover no-repeat; */
+  /* Two layered red gradients make the banner. To put a photo behind it,
+     add the photo as a last layer so the reds tint it and keep the text
+     readable, e.g.:
+       background:
+         linear-gradient(105deg, rgba(110,27,49,0.78) 0%, ... 100%),
+         url('images/hero.jpg') center/cover no-repeat; */
   background:
     linear-gradient(105deg, rgba(110,27,49,0.78) 0%, rgba(142,33,68,0.55) 55%, rgba(196,49,94,0.35) 100%),
     linear-gradient(135deg, #8E2144, #C4315E);
@@ -284,10 +313,8 @@ header {
 .hero-content {
   position: relative;
   z-index: 1;
-  /* 640px of text plus .wrap's 24px side padding on each side, so the copy
-     measures the same as before on desktop. The old "padding: 64px 0"
-     shorthand zeroed those sides and left the headline flush against the
-     edge of the screen on phones. */
+  /* 640px of text plus .wrap's 24px side padding on each side. Top/bottom
+     padding only, so .wrap's side padding stays (see .wrap above). */
   max-width: 688px;
   padding-top: 64px;
   padding-bottom: 64px;
@@ -340,7 +367,7 @@ header {
 }
 
 /* Hero fade-in on page load. The d1..d4 classes just stagger the timing.
-   Also scoped under .js — see the note above .reveal. */
+   Also scoped under .js — see the note at FADE-IN ON SCROLL. */
 .js .fade-up {
   opacity: 0;
   transform: translateY(24px);
@@ -359,7 +386,7 @@ header {
   }
 }
 
-/* Buttons — shared base then variants (light-on-dark for the hero, dark-on-light elsewhere). */
+/* Hero buttons — shared base, then white (primary) and outlined (ghost). */
 .btn {
   display: inline-block;
   text-decoration: none;
@@ -386,28 +413,11 @@ header {
 
 .btn-ghost:hover { background: rgba(255,255,255,0.14); }
 
-.btn-solid {
-  background: var(--red);
-  color: var(--white);
-}
-
-.btn-solid:hover { background: var(--red-deep); }
-
-.btn-outline {
-  border: 2px solid var(--ink);
-  color: var(--ink);
-}
-
-.btn-outline:hover {
-  background: var(--ink);
-  color: var(--cream);
-}
-
 /* =============================================================================
-   WAVE DIVIDERS  (her "waves in background" idea)
-   A thin decorative wave marks the transition between chapters. The SVG fill
-   color is set inline per-use so each wave blends into the section directly
-   above it.
+   6. WAVE DIVIDERS
+   A thin decorative wave marks the transition between sections. The wave's
+   color is set in index.html (fill="#...") so each one matches the
+   background of the section directly above it — change both together.
    ============================================================================= */
 .wave-divider {
   display: block;
@@ -423,7 +433,7 @@ header {
 }
 
 /* =============================================================================
-   SECTIONS  (alternating backgrounds = "color per chapter")
+   7. SECTIONS  (alternating cream / white / beige backgrounds)
    ============================================================================= */
 .section {
   padding: 76px 0;
@@ -443,16 +453,15 @@ header {
 
 .section-head p { color: var(--ink-soft); }
 
-/* ---- Introduction chapter ---- */
-/* Named areas (not just DOM order) so the portrait can sit between the intro
-   text and the accordion on mobile while still sitting beside both of them,
-   spanning both rows, on desktop — see the mobile override below. */
-/* auto/1fr rather than auto/auto: the portrait spans both rows and is taller
-   than the text and accordion stacked, so the grid has slack to hand out. With
-   two auto rows it splits that slack between them and prises the accordion away
-   from the text. Pinning the overflow into row 2 (plus align-items:start, so
-   nothing stretches to fill it) keeps the left column reading as one block and
-   leaves the leftover space below it, next to the bottom of the photo. */
+/* =============================================================================
+   8. INTRO  ("Willkommen": name, portrait, Berufliche Erfahrungen, quote)
+   ============================================================================= */
+/* Desktop: text and accordion stacked on the left, portrait on the right
+   spanning both. The named areas let MOBILE reorder them to text, portrait,
+   accordion without touching the HTML.
+   The rows are "auto 1fr" (not "auto auto") because the portrait is taller
+   than the left column: this puts the spare height under the accordion
+   instead of opening a gap between the text and the accordion. */
 .intro-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr);
@@ -483,7 +492,7 @@ header {
   font-size: 13px;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--teal-deep); /* the one spot we tried the logo's second color — see note in chat */
+  color: var(--teal-deep); /* the one place the logo's second color is used */
   font-weight: 700;
 }
 
@@ -492,33 +501,17 @@ header {
   margin: 14px 0;
 }
 
-/* When you swap a placeholder box for a real <img>, give it the matching
-   helper class so it takes the same size and rounded shape as the box did. */
+/* Portrait photo: cropped to 4:5 with a rounded arch top. To swap the photo,
+   replace images/portrait.jpg (or change src in index.html) — any portrait-
+   format photo works, the crop is automatic. */
 .intro-portrait-img {
   grid-area: portrait;
   width: 100%;
-  height: auto; /* the <img> carries height="556"; without this that fixed height wins over the aspect-ratio below and the portrait came out far too tall on phones */
+  height: auto; /* keep: without it the height="..." in the HTML acts as a fixed height and the photo stretches */
   aspect-ratio: 4/5;
   object-fit: cover;
   border-radius: 180px 180px 16px 16px;
   border: 1px solid var(--cream-deep);
-  display: block;
-}
-
-/* The two room photos are shot at different ratios (1:1 and 3:2), so the frame
-   sets the shape and the photo is cropped into it. The ratio lives on the
-   button, not the <img>: an img carrying width/height attributes can keep its
-   own ratio in some engines, and then the pair render at different heights. */
-.praxis-photo-figure .photo-btn {
-  aspect-ratio: 4/3;
-  overflow: hidden;
-  border-radius: 12px;
-}
-
-.praxis-photo-img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
   display: block;
 }
 
@@ -551,9 +544,10 @@ header {
 }
 
 /* =============================================================================
-   ACCORDION  (Berufliche Erfahrungen, Ihr Termin, legal)
-   The one expandable pattern besides the therapy tiles. Multiple rows may be
-   open at once.
+   9. ACCORDION  (Berufliche Erfahrungen, Ihr Termin, the legal texts)
+   Every fold-out list on the site uses these same classes. Several rows can
+   be open at once. Colors for the footer's legal accordion are overridden
+   under FOOTER.
    ============================================================================= */
 .accordion {
   display: grid;
@@ -599,11 +593,20 @@ header {
 
 .accordion-item.open .accordion-trigger .chev { transform: rotate(180deg); }
 
-/* The open/close height is animated by script.js setting max-height. */
+/* Closed by default. script.js animates the opening and closing by setting
+   max-height. visibility:hidden keeps links inside a closed row out of reach
+   of the Tab key and screen readers; the 0.25s delay when closing keeps the
+   content showing until the slide-shut has finished. */
 .accordion-content {
   max-height: 0;
   overflow: hidden;
-  transition: max-height 0.25s ease;
+  visibility: hidden;
+  transition: max-height 0.25s ease, visibility 0s linear 0.25s;
+}
+
+.accordion-item.open .accordion-content {
+  visibility: visible;
+  transition: max-height 0.25s ease, visibility 0s;
 }
 
 .accordion-content-inner {
@@ -617,28 +620,25 @@ header {
 .accordion-content-inner p { margin-bottom: 10px; }
 .accordion-content-inner p:last-child { margin-bottom: 0; }
 
-/* Anreise: sub-headings between the two route descriptions, and the
-   walking-route photo gallery interspersed in the text. */
+/* ---- Anreise (directions) ----
+   In index.html each step is a paragraph followed by its photo. One photo
+   is <figure class="anreise-photo">; two photos side by side are two of
+   those wrapped in <div class="anreise-photo-row">. */
 .anreise-subhead {
   margin-top: 20px;
   font-weight: 600;
   color: var(--ink);
 }
 
-/* Each photo illustrates the sentence ABOVE it, so the gap underneath is twice
-   the gap on top. With both gaps equal the photos read as captioned by the
-   line that follows them — the opposite of what they show, and the opposite of
-   the Praxis figures, which carry real captions underneath. */
+/* Each photo illustrates the sentence ABOVE it, so the gap underneath is
+   bigger than the gap on top — that visually ties it to the right text. */
 .anreise-photo { margin: 4px 0 30px; }
 
-/* Two photos that belong to the same moment sit side by side where there
-   is room for it (tablets and desktop). On a phone they stack — see the
-   column rule below. */
 .anreise-photo-row {
   display: grid;
-  /* Side by side only while each photo can be at least 210px wide (viewports
-     from ~520px up); on a phone the pair stacks instead. Two columns at phone
-     width came out ~145px each — too small to recognise a passageway from. */
+  /* Side by side only while each photo can be at least 210px wide (screens
+     ~520px and up); on a phone the pair stacks instead, so the photos stay
+     big enough to recognise. */
   grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
   gap: 10px;
   margin: 4px 0 30px;
@@ -661,27 +661,24 @@ header {
 
 .anreise-photo img {
   width: 100%;
-  /* Every route photo carries width/height attributes (so the browser can
-     reserve the right space before it loads). Without height:auto that
-     height attribute stays in force as a fixed pixel height while the width
-     follows the column — which is what stretched the side-by-side photos
-     into tall slivers on phones and squashed them on narrow desktop windows. */
+  /* Keep height:auto. The width/height in the HTML only reserve space while
+     the photo loads; without this they'd act as a fixed height and stretch
+     the photo. */
   height: auto;
   border-radius: 10px;
   display: block;
 }
 
-/* The door photo is portrait-format; at the accordion's full ~816px width it
-   would run over 1000px tall on desktop. Cap it — it still fills a phone. */
+/* For upright (portrait-format) photos like the entrance door, so they don't
+   run over 1000px tall on desktop. Add the class to the <figure>. */
 .anreise-photo-tall { max-width: 460px; }
 
 /* =============================================================================
-   THERAPIEFORMEN  (tile grid; a tile expands in place when clicked)
-   .therapy-tile is the grid cell. Compact state shows the .therapy-card button;
-   clicking it builds a .tile-detail block as its sibling, hides the button, and
-   lets the tile span the full grid row (grid-column:1/-1) so it reads as the
-   same tile growing, not a new box appearing. Clicking the X, or clicking
-   another tile, collapses it again.
+   10. THERAPIEFORMEN  (tile grid; a tile expands in place when clicked)
+   .therapy-tile is the grid cell. Closed, it shows the .therapy-card button.
+   Clicking it makes script.js build a .tile-detail block inside the tile,
+   hide the card, and add class "expanded" so the tile spans the full grid
+   row. Clicking the X, or another tile, closes it again.
    ============================================================================= */
 .therapy-grid {
   display: grid;
@@ -706,7 +703,7 @@ header {
   display: flex;
   flex-direction: column;
   gap: 10px;
-  transition: transform 0.12s ease, border-color 0.12s ease, box-shadow 0.12s ease;
+  transition: transform 0.12s ease, border-color 0.12s ease;
 }
 
 .therapy-card:hover {
@@ -714,9 +711,8 @@ header {
   border-color: var(--red);
 }
 
-/* The tile's picture — "option B" from her feedback. 4:3 keeps it compact at
-   typical tile widths. The beige fill is only ever seen if an image fails to
-   load; all eleven tiles have a real photo now. */
+/* The tile's photo, cropped to 4:3 automatically, so any landscape photo
+   works. The beige fill only shows if an image fails to load. */
 .therapy-photo {
   aspect-ratio: 4/3;
   border-radius: 10px;
@@ -738,8 +734,7 @@ header {
   gap: 10px;
 }
 
-/* Small line-icon per therapy, now a secondary mark next to the name
-   rather than the tile's only picture. */
+/* Small line-icon in a red circle next to the therapy's name. */
 .therapy-icon {
   width: 32px;
   height: 32px;
@@ -761,7 +756,7 @@ header {
   font-family: 'Fraunces', serif;
   font-weight: 500;
   font-size: 18px;
-  overflow-wrap: break-word; /* safety net for long compound names beyond the two we already hyphenated */
+  overflow-wrap: break-word; /* safety net so a long one-word name can't overflow the card */
 }
 
 .therapy-card .therapy-conditions {
@@ -780,7 +775,9 @@ header {
   padding-top: 6px;
 }
 
-.detail-conditions { color: var(--ink) !important; }
+/* The "Anwendungsbeispiele:" line in the expanded view, darker than the
+   rest of the detail text. */
+.tile-detail .detail-conditions { color: var(--ink); }
 .detail-conditions strong { color: var(--red); }
 
 /* The expanded tile's detail content. Position:relative + an absolutely-placed X
@@ -852,8 +849,9 @@ header {
   color: var(--white);
 }
 
-/* ---- Die Praxis: heading and text on top, the two room pictures below
-        them side by side (her request — they used to sit beside the text). ---- */
+/* =============================================================================
+   11. DIE PRAXIS  (heading and text on top, the two room photos below)
+   ============================================================================= */
 .praxis-grid {
   display: grid;
   gap: 28px;
@@ -863,6 +861,23 @@ header {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
+}
+
+/* The two room photos are different shapes (square and 3:2), so this frame
+   crops both to the same 4:3 to keep them equal in size. The ratio is set
+   on the button around the <img>, not on the <img> itself, which some
+   browsers would size by its width/height instead. */
+.praxis-photo-figure .photo-btn {
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  border-radius: 12px;
+}
+
+.praxis-photo-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .praxis-photo-figure { margin: 0; }
@@ -880,7 +895,7 @@ header {
 }
 
 /* =============================================================================
-   FOOTER  (deep red band + back-to-top + phone + legal accordion)
+   12. FOOTER  (deep red band + phone + back-to-top + legal accordion)
    ============================================================================= */
 footer {
   background: var(--red-band);
@@ -959,8 +974,8 @@ footer {
 .legal-accordion .accordion-trigger .chev { color: var(--cream); }
 .legal-accordion .accordion-content-inner { color: rgba(245,240,232,0.8); }
 
-/* Links here were using the site-wide red, which nearly disappears against
-   this same dark-red footer band — bright + underlined so they actually stand out. */
+/* The site-wide red link color would nearly disappear on this dark-red band,
+   so links here are white and underlined instead. */
 .legal-accordion .accordion-content-inner a {
   color: var(--white);
   text-decoration: underline;
@@ -975,7 +990,7 @@ footer {
 }
 
 /* =============================================================================
-   BACK-TO-TOP floating button (appears after scrolling down)
+   13. BACK-TO-TOP  (floating button, appears after scrolling down)
    ============================================================================= */
 .to-top {
   position: fixed;
@@ -1008,13 +1023,11 @@ footer {
 .to-top:hover { background: var(--red-deep); }
 
 /* =============================================================================
-   PHOTO LIGHTBOX  (tap a photo to see it full-size, on top of everything else)
+   14. PHOTO LIGHTBOX  (tap a photo to see it full-size, on top of everything)
    ============================================================================= */
-/* display:none by default, .is-open flips it to flex — same open/closed
-   class pattern as everything else on the site (menu, accordions, tiles).
-   Relying on the hidden attribute instead was the bug: this rule's own
-   display:flex silently overrides the browser's default display:none for
-   [hidden], since author CSS always wins over that built-in default. */
+/* Hidden by default; script.js adds "is-open" to show it. Like everything
+   else on the site, open/closed is a class — don't switch to the HTML
+   "hidden" attribute, because the display:flex below would override it. */
 .lightbox {
   display: none;
   position: fixed;
@@ -1052,25 +1065,23 @@ footer {
 .lightbox-close:hover { background: var(--cream); }
 
 /* =============================================================================
-   MOBILE  (phones and small tablets)
-   Menu collapses behind the hamburger; phone stays visible.
+   15. MOBILE  (tablets and phones)
+   Three steps, each building on the one before:
+     860px and below — hamburger menu, intro stacks, therapy detail stacks
+     640px and below — smaller header so the phone number still fits
+     440px and below — practice name hidden in the header, logo only
    ============================================================================= */
-/* 860px is the one "tablet and below" breakpoint — the hamburger nav used to
-   only kick in at 680px, leaving a gap between 681-860px where the header had
-   to fit the full desktop nav (3 links + phone pill + logo) in less room than
-   it needs, which is what was causing the overflow/vanishing-padding reports. */
 @media (max-width: 860px) {
   .intro-grid {
     grid-template-columns: 1fr;
     grid-template-rows: auto;
     gap: 24px;
-    /* Her request: text, then her photo, then Berufliche Erfahrungen. */
+    /* One column: text, then her photo, then Berufliche Erfahrungen. */
     grid-template-areas: "text" "portrait" "accordion";
   }
 
-  /* At full width the 4:5 portrait is ~490px tall on a phone and ~950px on a
-     tablet — a wall of photo wedged between two short blocks of text. Cap it
-     and centre it so it stays a portrait rather than a chapter break. */
+  /* At full width the portrait would be ~490px tall on a phone and ~950px
+     on a tablet. Cap it and centre it. */
   .intro-portrait-img {
     max-width: 320px;
     margin: 0 auto;
@@ -1082,11 +1093,13 @@ footer {
     justify-content: center;
   }
 
-  /* The pill and the hamburger can't get any narrower, so give the brand
-     (which can wrap or shrink) all of the squeeze. Without this the cluster
-     shrank anyway and the hamburger slid off the right edge of the screen. */
+  /* The pill and the hamburger can't get any narrower, so the brand (which
+     can wrap or shrink) takes all of the squeeze. Without this the
+     hamburger gets pushed off the right edge of the screen. */
   .nav-cluster { flex-shrink: 0; }
 
+  /* The menu links become a drop-down panel under the header, shown when
+     script.js adds "nav-open" to the header. */
   .nav-links {
     position: absolute;
     top: 100%;
@@ -1124,11 +1137,10 @@ footer {
   }
 }
 
-/* Small screens: the full brand (44px logo, 19px name, subtitle), the phone
-   pill and the hamburger need roughly 640px to share one row. Below that, drop
-   the subtitle, shrink the logo and name (the name may wrap onto two lines)
-   and tighten the pill, so the phone number stays fully visible, per her
-   request. */
+/* The full brand (logo, name, subtitle), the phone pill and the hamburger
+   need roughly 640px to share one row. Below that, drop the subtitle,
+   shrink the logo and name (the name may wrap onto two lines) and tighten
+   the pill, so the phone number stays fully visible. */
 @media (max-width: 640px) {
   .header-inner { gap: 10px; }
 
@@ -1147,10 +1159,9 @@ footer {
   }
 }
 
-/* Phones: even on two lines the name doesn't fit beside the pill and the
-   hamburger once the page's side padding is accounted for (it used to be
-   crammed in underneath the pill). The logo stands in for it; the full
-   practice name is the first line of the hero directly below anyway. */
+/* Phones: the name no longer fits beside the pill and the hamburger, so
+   only the logo shows. The full practice name is the first line of the
+   hero directly below anyway. */
 @media (max-width: 440px) {
   .brand-name { display: none; }
 }

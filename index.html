@@ -20,12 +20,42 @@
 <body>
 
   <!--
-    Single-page site for Physiotherapie Monica Mattenberger.
-    Structure (top to bottom): header, hero, intro, therapy grid, praxis, termin, footer.
-    Interactions live in script.js; styling in style.css.
+    ============================================================================
+    PHYSIOTHERAPIE MONICA MATTENBERGER — PAGE CONTENT
+    ============================================================================
+    This file holds all the text, images and links. The look is in style.css,
+    click behaviour in script.js. README.md has the full editing guide.
+
+    Sections, top to bottom (search for "=====" to jump between them):
+      Header ......... logo, menu, phone button
+      Hero ........... red welcome banner: headline and two buttons
+      Intro .......... "Willkommen": name, portrait, Berufliche Erfahrungen, quote
+      Therapieformen . the therapy tiles
+      Die Praxis ..... text and the two room photos
+      Ihr Termin ..... Kosten, Öffnungszeiten, Hausbesuche, Terminvereinbarung,
+                       Erster Besuch, Anreise
+      Footer ......... address, phone, legal texts (Impressum etc.), © year
+
+    Editing tips:
+      - Text can be changed directly. Keep German quotes as „…“, and write
+        a plain & as &amp;.
+      - The phone number appears 4 times (header button, Terminvereinbarung,
+        footer button, Impressum) — search for "tel:" to find them all.
+        Change both the visible number and the tel: link, which is written
+        without spaces or dashes (tel:+436506022101).
+      - Swapping a photo: put the new file in /images and change src="...".
+        Also set width="..." height="..." to the new file's real size in
+        pixels (Windows: right-click the file > Properties > Details); the
+        browser uses them to reserve space while the photo loads.
+      - New fold-out rows and new therapy tiles need no JavaScript: copy an
+        existing one and edit it.
+    ============================================================================
   -->
 
-  <!-- ===== Header ===== -->
+  <!-- ===== Header =====
+       Sticky bar at the top. Each menu link points at the id="..." of a
+       section further down. On phones the links fold behind the hamburger
+       button. -->
   <header id="siteHeader">
     <div class="wrap header-inner">
       <a class="brand" href="#top">
@@ -40,7 +70,7 @@
           <li><a href="#termin">Ihr Termin</a></li>
         </ul>
 
-        <!-- Phone: shown early and prominently; stays visible on mobile too. -->
+        <!-- Phone button: stays visible on phones too. -->
         <a class="phone-pill" href="tel:+436506022101">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.127.96.361 1.903.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.907.339 1.85.573 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
           +43-650-60 22 101
@@ -56,7 +86,10 @@
   <main id="top">
 
     <!-- ===== Hero =====
-         Background is a placeholder gradient; see .hero-bg in style.css to use a photo. -->
+         The red welcome banner. Edit the headline, intro line and button
+         labels here; <em> marks the italic part of the headline. The red
+         background is set in style.css (.hero-bg). The fade-up and d1–d4
+         classes make the lines fade in one after another. -->
     <section class="hero">
       <div class="hero-bg"></div>
       <div class="wrap hero-content">
@@ -71,7 +104,10 @@
       </div>
     </section>
 
-    <!-- ===== Intro ===== -->
+    <!-- ===== Intro ("Willkommen") =====
+         Name, short bio line, portrait, the Berufliche Erfahrungen fold-out
+         and the quote. The portrait is images/portrait.jpg and is cropped to
+         its arch shape automatically. -->
     <section class="section section-cream" id="intro">
       <div class="wrap">
         <div class="intro-grid reveal">
@@ -83,7 +119,7 @@
 
           <img width="417" height="556" src="images/portrait.jpg" alt="Monica Mattenberger, Physiotherapeutin" class="intro-portrait-img">
 
-          <!-- Berufliche Erfahrungen = one accordion item (real text, from her PDF). -->
+          <!-- Berufliche Erfahrungen: a one-row fold-out. Each <li> is one bullet. -->
           <div class="accordion intro-accordion">
             <div class="accordion-item">
               <button class="accordion-trigger">Berufliche Erfahrungen <span class="chev">&#9662;</span></button>
@@ -130,16 +166,24 @@
       </div>
     </section>
 
+    <!-- Decorative wave between sections (there are three). Its fill="#..."
+         matches the background color of the section above it. -->
     <div class="wave-divider" aria-hidden="true">
       <svg viewBox="0 0 1440 56" preserveAspectRatio="none"><path fill="#F6EFDF" d="M0,0 C240,48 480,48 720,24 C960,0 1200,0 1440,28 L1440,0 L0,0 Z"/></svg>
     </div>
 
     <!-- ===== Therapieformen =====
-         Each tile is a .therapy-tile: a photo + icon + name (option B from
-         her feedback), wrapping a <template> with the full detail text.
-         Clicking a tile expands it in place — script.js does that by
-         building a .tile-detail block inside the same tile and letting it
-         span the row; no separate box appears elsewhere. -->
+         Each therapy is one <div class="therapy-tile"> with two parts:
+           1. <button class="therapy-card"> — the small tile: photo, icon,
+              name (<strong>) and a short conditions line.
+           2. <template> — what appears when the tile is clicked open:
+              heading, "Anwendungsbeispiele" line and the full text. It
+              reuses the card's photo.
+         The name and the conditions are written in BOTH parts, so change
+         them in both. To add a therapy, copy a whole therapy-tile block and
+         edit it; script.js picks it up automatically. Photos are cropped to
+         4:3 automatically, so any landscape photo works. alt="..." describes
+         the photo for screen readers. -->
     <section class="section section-white" id="therapieformen">
       <div class="wrap">
         <div class="section-head reveal">
@@ -192,7 +236,7 @@
                 <li>bei chronischen Entzündungen der Nasennebenhöhlen.</li>
               </ul>
               <p>Die Lymphdrainage ist eine extrem beruhigende und entspannende Technik. Die Griffe sind immer ganz sanfte Streichungen und Drehungen auf der Haut, die die Lymphflüssigkeit anregen, sich zu bewegen. Auf diese Weise wird ein Teil der mobilisierten Lymphe in den Blutstrom eingespeist und letztlich über den Urin ausgeleitet. So erhöht sich das Wohlbefinden und Heilungsprozesse werden gefördert.</p>
-              <p>Weitere Informationen: <a href="http://www.lymphliga.at/" target="_blank" rel="noopener">Österreichische Lymph-Liga</a></p>
+              <p>Weitere Informationen: <a href="https://www.lymphliga.at/" target="_blank" rel="noopener">Österreichische Lymph-Liga</a></p>
             </template>
           </div>
 
@@ -406,7 +450,9 @@
       <svg viewBox="0 0 1440 56" preserveAspectRatio="none"><path fill="#FFFDF9" d="M0,28 C240,0 480,0 720,24 C960,48 1200,48 1440,8 L1440,0 L0,0 Z"/></svg>
     </div>
 
-    <!-- ===== Die Praxis ===== -->
+    <!-- ===== Die Praxis =====
+         Text and the two room photos (tap a photo to open it full-size).
+         Both photos are cropped to the same 4:3 frame automatically. -->
     <section class="section section-beige" id="praxis">
       <div class="wrap">
         <div class="praxis-grid reveal">
@@ -435,7 +481,10 @@
     </div>
 
     <!-- ===== Ihr Termin =====
-         Accordion of 6 points; several can be open at once. Real text from her PDF. -->
+         Six fold-out rows: Kosten, Öffnungszeiten, Hausbesuche,
+         Terminvereinbarung, Erster Besuch, Anreise. Prices and opening hours
+         are plain text in the first two rows (<br> is a line break). To add
+         a row, copy a whole <div class="accordion-item"> block. -->
     <section class="section section-cream" id="termin">
       <div class="wrap">
         <div class="section-head reveal">
@@ -449,7 +498,7 @@
             <button class="accordion-trigger">Kosten <span class="chev">&#9662;</span></button>
             <div class="accordion-content"><div class="accordion-content-inner">
               <p>60 min = € 96,00<br>45 min = € 72,00<br>30 min = € 48,00<br>Hausbesuch + € 25,00</p>
-              <p>Anteiliger Kostenersatz kann bei Ihrer Krankenkasse angesucht werden, z.B. <a href="http://www.oegk.at" target="_blank" rel="noopener">ÖGK</a>, <a href="http://www.svs.at" target="_blank" rel="noopener">SVS</a>, <a href="http://www.bvaeb.at" target="_blank" rel="noopener">BVA</a>.</p>
+              <p>Anteiliger Kostenersatz kann bei Ihrer Krankenkasse angesucht werden, z.B. <a href="https://www.oegk.at" target="_blank" rel="noopener">ÖGK</a>, <a href="https://www.svs.at" target="_blank" rel="noopener">SVS</a>, <a href="https://www.bvaeb.at" target="_blank" rel="noopener">BVA</a>.</p>
             </div></div>
           </div>
           <div class="accordion-item">
@@ -479,9 +528,14 @@
             <button class="accordion-trigger">Erster Besuch <span class="chev">&#9662;</span></button>
             <div class="accordion-content"><div class="accordion-content-inner">
               <p>Ich bin Wahlphysiotherapeutin. Daher brauchen Sie eine ärztliche <strong>Verordnung für Physiotherapie</strong>, die möglicherweise vorab von der Krankenkasse bewilligt werden muss, wenn Sie um eine anteilige Kostenrückerstattung ansuchen wollen.</p>
-              <p>Mehr zur Bewilligung sowie den rückerstattbaren Kostenanteil erfragen Sie bitte bei Ihrer Krankenkasse, z.B. <a href="http://www.oegk.at" target="_blank" rel="noopener">ÖGK</a>, <a href="http://www.svs.at" target="_blank" rel="noopener">SVS</a>, <a href="http://www.bvaeb.at" target="_blank" rel="noopener">BVA</a>.</p>
+              <p>Mehr zur Bewilligung sowie den rückerstattbaren Kostenanteil erfragen Sie bitte bei Ihrer Krankenkasse, z.B. <a href="https://www.oegk.at" target="_blank" rel="noopener">ÖGK</a>, <a href="https://www.svs.at" target="_blank" rel="noopener">SVS</a>, <a href="https://www.bvaeb.at" target="_blank" rel="noopener">BVA</a>.</p>
             </div></div>
           </div>
+          <!-- Anreise: each step is a paragraph followed by the photo it
+               shows. One photo = <figure class="anreise-photo">; two side by
+               side = two of those inside <div class="anreise-photo-row">; an
+               upright photo also gets the class "anreise-photo-tall".
+               anreise-4 and anreise-5 appear in both routes on purpose. -->
           <div class="accordion-item">
             <button class="accordion-trigger">Anreise <span class="chev">&#9662;</span></button>
             <div class="accordion-content"><div class="accordion-content-inner">
@@ -530,7 +584,9 @@
 
   </main>
 
-  <!-- ===== Footer ===== -->
+  <!-- ===== Footer =====
+       Address, phone button, "Nach oben" button, the legal fold-outs and the
+       © line at the very bottom — update its year each January. -->
   <footer>
     <div class="wrap">
       <div class="footer-top">
@@ -552,7 +608,7 @@
         </div>
       </div>
 
-      <!-- Legal text as an accordion (keeps the site's info-display consistent). Real text from her PDF. -->
+      <!-- Legal texts as fold-out rows, built the same way as Ihr Termin. -->
       <div class="accordion legal-accordion">
         <div class="accordion-item">
           <button class="accordion-trigger">Impressum <span class="chev">&#9662;</span></button>
@@ -567,10 +623,10 @@
             <p><strong>Berufsbezeichnung:</strong> Physiotherapeutin</p>
             <p><strong>Wahltherapeutin:</strong> keine Kassenverträge</p>
             <p><strong>Aufsichtsbehörde:</strong> a) Hygieneüberprüfung des Berufssitzes gem. § 8 MTD-G: zuständige Magistratsabteilung in Wien: 15 – Fachbereich Aufsicht und Qualitätssicherung – Team Gesundheitsberufe, b) Prüfung der Berufsberechtigung und Registrierung nach dem Gesundheitsberuferegister-Gesetz (GBRG): Gesundheit Österreich GmbH.</p>
-            <p><strong>Zuständiger Berufsverband:</strong> <a href="http://www.physioaustria.at/" target="_blank" rel="noopener">Physio Austria</a>, Bundesverband der PhysiotherapeutInnen Österreichs</p>
+            <p><strong>Zuständiger Berufsverband:</strong> <a href="https://www.physioaustria.at/" target="_blank" rel="noopener">Physio Austria</a>, Bundesverband der PhysiotherapeutInnen Österreichs</p>
             <p><strong>Zur Registrierung nach Gesundheitsberuferegister-Gesetz (GBRG) zuständige Behörde:</strong> Gesundheit Österreich GmbH / 19-GBR-169337 / 04.07.2019</p>
             <p><strong>Zugehörigkeit zur Berufsvertretung:</strong> Mitglied bei Physio Austria</p>
-            <p>Die Tätigkeit unterliegt dem <a href="http://www.ris.bka.gv.at/bgbl/" target="_blank" rel="noopener">MTD-Gesetz</a> (BGBlNr. 460/1992 in der geltenden Fassung).</p>
+            <p>Die Tätigkeit unterliegt dem <a href="https://www.ris.bka.gv.at/bgbl/" target="_blank" rel="noopener">MTD-Gesetz</a> (BGBlNr. 460/1992 in der geltenden Fassung).</p>
           </div></div>
         </div>
         <div class="accordion-item">

@@ -1,10 +1,18 @@
 /* =============================================================================
    MATTENBERGER SITE — BEHAVIOR
    -----------------------------------------------------------------------------
-   This file handles everything that reacts to a click or scroll. It's split
-   into clearly-labeled parts. None of it changes how things LOOK (that's
-   style.css) or WHAT is on the page (index.html) — it only wires up the
-   interactions.
+   This file handles everything that reacts to a click or scroll. None of it
+   changes how things LOOK (that's style.css) or WHAT is on the page (that's
+   index.html) — it only wires up the interactions. Changing text, photos,
+   prices or opening hours never requires touching this file.
+
+   Parts, top to bottom:
+     1) Mobile menu        4) Fade-in on scroll
+     2) Accordions         5) Back-to-top buttons
+     3) Therapy tiles      6) Photo lightbox
+
+   Everything works by adding/removing a class (e.g. "open", "expanded");
+   style.css decides what that class looks like.
    ============================================================================= */
 
 /* Wait until the page's HTML is fully loaded before wiring anything up. */
@@ -34,11 +42,11 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ===========================================================================
      2) ACCORDIONS  (Berufliche Erfahrungen, Ihr Termin, legal)
+     Works for any .accordion-item in index.html — new rows need no code.
      Each row opens/closes on its own — several can be open at once. A pixel
-     max-height is only used to animate; once open we drop the cap to "none".
-     That matters because the Anreise row holds photos: with a fixed cap
-     measured at click time, anything that grew afterwards (an image finishing
-     loading, a reflow) got silently clipped by overflow:hidden.
+     max-height is only used for the slide animation; once open, the cap is
+     removed ("none"). Keep it that way: the Anreise row holds photos that
+     finish loading after it opens, and a fixed cap would cut them off.
      =========================================================================== */
   const accordionItems = document.querySelectorAll('.accordion-item');
 
@@ -78,11 +86,11 @@ document.addEventListener('DOMContentLoaded', function () {
   /* ===========================================================================
      3) THERAPY TILES  (click a tile -> it expands in place)
      Only one is open at a time. The detail content for each tile lives inside
-     that tile's <template> tag in index.html, so to edit a therapy's text you
-     only touch the HTML, never this file. Expanding is just: build a
-     .tile-detail block, drop it into that tile, hide the compact button, let
-     CSS (.expanded) span it across the row. No repositioning math needed on
-     resize — the grid handles that on its own.
+     that tile's <template> tag in index.html, so to edit a therapy's text (or
+     add a new tile) you only touch the HTML, never this file. Expanding is:
+     build a .tile-detail block (the tile's photo + a copy of its <template>),
+     drop it into that tile, and add class "expanded" — CSS then hides the
+     card and stretches the tile across the row.
      =========================================================================== */
   const grid = document.getElementById('therapyGrid');
   const tiles = Array.from(grid.querySelectorAll('.therapy-tile'));
@@ -124,11 +132,10 @@ document.addEventListener('DOMContentLoaded', function () {
     tile.classList.add('expanded');
     expandedTile = tile;
 
-    /* CSS hides the card the moment the tile expands. Anyone who got here with
-       the keyboard was focused on that card, and focus on a display:none
-       element is dropped to <body> — so the next Tab restarts from the top of
-       the page. Hand focus to the X instead, which is where you'd want it.
-       preventScroll: the scrolling is done on purpose just below instead. */
+    /* CSS hides the card the moment the tile expands, so keyboard users would
+       lose their place (the next Tab would restart from the top of the
+       page). Move focus to the X instead. preventScroll: the scrolling is
+       handled just below. */
     closeBtn.focus({ preventScroll: true });
 
     scrollTileIntoView(tile);
@@ -136,12 +143,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* Bring the opened tile's top (photo + heading) to just under the sticky
      header, so reading always starts at the beginning.
-     Why this is needed: when you open a tile while another one further up
-     is open, closing that one removes a long block of text above you. Chrome
-     on Android quietly compensates for that ("scroll anchoring"); Safari on
-     iPhone doesn't, so the page stayed at the same scroll position and you
-     landed at the bottom of the new text. Scrolling explicitly makes every
-     browser behave the same way. */
+     Needed because opening a tile closes any tile above it, which removes a
+     long block of text above you. Safari on iPhone doesn't adjust the scroll
+     position for that by itself, so without this you'd land at the bottom
+     of the new text. The 20 is the gap (in px) left under the header. */
   function scrollTileIntoView(tile) {
     const headerHeight = header.offsetHeight;
     const target = tile.getBoundingClientRect().top + window.scrollY - headerHeight - 20;
@@ -160,15 +165,13 @@ document.addEventListener('DOMContentLoaded', function () {
     if (restoreFocus) tile.querySelector('.therapy-card').focus();
   }
 
+  /* An open tile's card is hidden, so a card click always means "open this
+     one". The open tile closes via its X (handled in expandTile). */
   tiles.forEach(function (tile) {
     const card = tile.querySelector('.therapy-card');
     card.addEventListener('click', function () {
-      if (expandedTile === tile) {
-        collapseTile(tile);           /* clicking the open tile again closes it */
-      } else {
-        if (expandedTile) collapseTile(expandedTile);  /* only one open at a time */
-        expandTile(tile);
-      }
+      if (expandedTile) collapseTile(expandedTile);  /* only one open at a time */
+      expandTile(tile);
     });
   });
 
@@ -176,7 +179,7 @@ document.addEventListener('DOMContentLoaded', function () {
      4) FADE-IN ON SCROLL
      Anything with class="reveal" fades up the first time it scrolls into view.
      (Uses IntersectionObserver, the browser's built-in "is this element visible
-     yet?" tool.)
+     yet?" tool.) The fade itself is defined in style.css.
      =========================================================================== */
   const revealObserver = new IntersectionObserver(function (entries) {
     entries.forEach(function (entry) {
@@ -186,10 +189,9 @@ document.addEventListener('DOMContentLoaded', function () {
       }
     });
   }, {
-    /* Fire as soon as the top of the block is ~48px into the viewport. The
-       old rule (12% of the block visible) made tall blocks like the therapy
-       grid — several screens high on a phone — stay invisible until you had
-       scrolled a good way into them, leaving a blank stretch under the heading. */
+    /* Fire as soon as the top of the block is ~48px into the viewport.
+       Deliberately not "X% visible": tall blocks like the therapy grid are
+       several screens high on a phone and would stay blank too long. */
     threshold: 0,
     rootMargin: '0px 0px -48px 0px'
   });
@@ -200,8 +202,8 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ===========================================================================
      5) BACK-TO-TOP
-     The floating round button appears once you've scrolled down, and both it
-     and the footer "Nach oben" button return to top.
+     The floating round button appears once you've scrolled 500px down, and
+     both it and the footer "Nach oben" button return to top.
      =========================================================================== */
   const toTop = document.getElementById('toTop');
 
@@ -215,8 +217,10 @@ document.addEventListener('DOMContentLoaded', function () {
 
   /* ===========================================================================
      6) PHOTO LIGHTBOX  (tap a photo -> full-size, with an X to close)
-     Built once and reused, same pattern as the therapy detail box. Closes on
-     the X, a click on the dark backdrop, or Escape.
+     Applies to every photo wrapped in <button class="photo-btn"> in
+     index.html (Praxis and Anreise). The overlay is built once here and
+     reused for every photo. Closes on the X, a click on the dark backdrop,
+     or Escape.
      =========================================================================== */
   const lightbox = document.createElement('div');
   lightbox.className = 'lightbox';
